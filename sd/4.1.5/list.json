@@ -37,5 +37,36 @@
     "logo.png",
     "System/website/bg.jpg",
     "System/image/logo.jpg"
-  ]
+  ],
+  "rev": "2026-12-18",
+  "sizes": {
+    "System/website/api.html": 11627,
+    "System/website/gallery.html": 7514,
+    "System/website/index.html": 4499,
+    "System/website/logo.ico": 4286,
+    "System/website/logo.png": 4490,
+    "System/website/settings.html": 92056,
+    "System/website/testapi.html": 1290,
+    "System/website/updateWebsite.html": 383,
+    "System/image/ccp.jpg": 13843,
+    "System/image/cct.jpg": 13093,
+    "System/image/goldbg.jpg": 91915,
+    "System/image/huaybg2.jpg": 54775,
+    "System/image/ln.jpg": 12709,
+    "System/image/logo.ico": 4286,
+    "System/image/logo.png": 4490,
+    "System/image/logo200.jpg": 30542,
+    "System/image/Manual.jpg": 43292,
+    "System/image/oilpttbg.jpg": 40556,
+    "System/image/page1.jpg": 26803,
+    "System/image/page2.jpg": 11209,
+    "System/image/page3.jpg": 54775,
+    "System/image/pagecm.jpg": 29960,
+    "System/image/promptpay.jpg": 11998,
+    "System/image/usdt.jpg": 9371,
+    "logo.png": 4490,
+    "System/website/bg.jpg": 77492,
+    "System/image/logo.jpg": 10137
+  },
+  "sizesNote": "Files written by the clock (scores, icons, uploads, ads, api config) are not size-checked."
 }
