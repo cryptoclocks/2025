@@ -1712,6 +1712,18 @@
 	        if (cdcToggle) cdcToggle.addEventListener('change', updateToggleValues);
 	        const pageSection = document.getElementById('pageSection');
 	        if (pageSection) pageSection.addEventListener('submit', updateToggleValues);
+	        // Never save an empty coin (a market whose stock list is not available).
+	        const coinForm = document.getElementById('coinSection');
+	        if (coinForm) coinForm.addEventListener('submit', function (e) {
+	            for (let i = 1; i <= 4; i++) {
+	                const c = document.getElementById('coinSelect' + i);
+	                if (c && !c.value) {
+	                    e.preventDefault();
+	                    alert('Coin ' + i + ': please choose a market that has a stock list.');
+	                    return;
+	                }
+	            }
+	        });
 
 
         // Coin selection scripts
@@ -1853,13 +1865,33 @@
                 csvFile = 'crypto.csv';
             }
             let baseUrl = "https://cryptoclocks.github.io/2025/assets/csv/";
+            // Only the newest request per dropdown may fill it (switching markets quickly
+            // used to let a slower, older answer overwrite the list).
+            const requestId = (fetchData.latest[selectId] || 0) + 1;
+            fetchData.latest[selectId] = requestId;
             fetch(`${baseUrl}${csvFile}`)
-                .then(response => response.text())
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return response.text();
+                })
                 .then(data => {
+                    if (fetchData.latest[selectId] !== requestId) return;
                     updateDropdown(data, selectId, previewId, assetType, defaultValue);
                 })
-                .catch(error => console.error('Error fetching data:', error));
+                .catch(error => {
+                    if (fetchData.latest[selectId] !== requestId) return;
+                    console.error('Error fetching data:', error);
+                    // No list for this market: show that instead of the error page's HTML.
+                    const dropdown = document.getElementById(selectId);
+                    dropdown.innerHTML = '';
+                    const none = new Option('No list for this market yet', '');
+                    none.disabled = true;
+                    dropdown.appendChild(none);
+                    dropdown.value = '';
+                });
         }
+
+        fetchData.latest = {};
 
         function updateDropdown(data, selectId, previewId, assetType, defaultValue) {
             let lines = data.split("\n");
@@ -1867,16 +1899,18 @@
             let coins = lines.map(line => {
                 let parts = line.split(",");
                 let coin = parts[0].trim();
-                let type = parts[1].trim();
+                let type = (parts[1] || '').trim();
+                // Optional 3rd column: company name (stock lists), shown as a label only.
+                let label = parts.slice(2).join(',').trim();
                 coinTypes[assetType][coin] = type;
-                return { name: coin, type: type };
+                return { name: coin, type: type, label: label };
             }).filter(coin => coin.name);
 
             coins.sort((a, b) => a.name.localeCompare(b.name));
             let dropdown = document.getElementById(selectId);
             dropdown.innerHTML = '';
             coins.forEach(coin => {
-                let option = new Option(coin.name, coin.name);
+                let option = new Option(coin.label ? `${coin.name} – ${coin.label}` : coin.name, coin.name);
                 option.selected = coin.name === defaultValue;
                 dropdown.appendChild(option);
             });
